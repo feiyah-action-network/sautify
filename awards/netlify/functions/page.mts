@@ -32,14 +32,14 @@ async function home(s: Site) {
 <p class="lede">Celebrating the artists, DJs, MCs, creators and venues behind Kenyan culture. Find your favourite and piga kura by M-Pesa.</p>
 <div class="cta"><a class="btn gold" href="${BASE}/categories">Piga kura</a><a class="btn" href="${BASE}/rules">How winners are chosen</a></div></div>
 <div class="trophy"><img class="lockup" src="${BASE}/assets/logo.webp?v=${ASSET_V}" alt="Sautify Awards" width="600" height="564" fetchpriority="high" decoding="async"></div></div></div>
-<section><div class="wrap duo"><div><h2>Voting open now</h2><p class="lead">Each vote costs ${kes(s.vote_price)}. Votes only count once M-Pesa confirms the payment.</p>${openList}
+<section class="reveal"><div class="wrap duo"><div><h2>Voting open now</h2><p class="lead">Each vote costs ${kes(s.vote_price)}. Votes only count once M-Pesa confirms the payment.</p>${openList}
 <p style="margin-top:22px"><a class="btn ink" href="${BASE}/categories">All ${cats.length} categories</a></p></div><div class="photo" role="img" aria-label="Award trophies lined up on a table"></div></div></section>
-<section class="band green"><div class="wrap"><h2>How winners are chosen</h2>
+<section class="band green reveal"><div class="wrap"><h2>How winners are chosen</h2>
 <p class="lead">In public-vote categories, the jury and the fans both have a say. Leadership categories and Lifetime Achievement are decided by the jury alone.</p>
 <div class="split" aria-hidden="true"><div class="j"></div><div class="f"></div></div>
 <div class="split-l"><div><b>60%</b><span>Jury score</span></div><div><b>40%</b><span>Public vote</span></div></div>
 <p style="margin-top:20px"><a href="${BASE}/rules">Read the full rules</a></p></div></section>
-<section class="band marble"><div class="wrap"><h2>Jisajili as a creator</h2><p class="lead">Creator registration opens soon. Every nominee is checked by our team before appearing on the site.</p></div></section>`,
+<section class="band marble reveal"><div class="wrap"><h2>Jisajili as a creator</h2><p class="lead">Creator registration opens soon. Every nominee is checked by our team before appearing on the site.</p></div></section>`,
   }));
 }
 

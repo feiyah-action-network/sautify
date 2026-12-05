@@ -7,7 +7,7 @@ const eat = new Intl.DateTimeFormat("en-KE", { timeZone: "Africa/Nairobi", day: 
 export const fmtEAT = (d: string | null) => (d ? `${eat.format(new Date(d))} EAT` : "");
 export const kes = (n: number) => `KES ${Number(n).toLocaleString("en-KE")}`;
 export const url = (path: string) => `${SITE_ORIGIN}${BASE}${path}`;
-export const ASSET_V = "4";
+export const ASSET_V = "5";
 
 export interface PageOpts {
   title: string;

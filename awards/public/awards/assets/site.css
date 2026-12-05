@@ -151,3 +151,23 @@ footer p{margin:0;opacity:.7;font-size:.9rem}
 .photo{background:url(photo-trophies.webp) center/cover no-repeat;min-height:340px;border-radius:2px;box-shadow:0 18px 40px -18px rgba(7,13,34,.5)}
 @media (max-width:820px){.duo{grid-template-columns:1fr;gap:28px}.photo{min-height:220px}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
+
+/* Scroll reveal. Pure CSS, no JavaScript. Content is visible by default:
+   only browsers that support scroll-driven animations (and visitors who have
+   not asked for reduced motion) get the gentle rise-and-fade as items enter
+   the screen. Anything already on screen at load is shown finished.
+   Never used on the hero, nominee photo, name, share buttons or vote form. */
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    .reveal>.wrap,.noms>.nom,.groups>.group,.prose>details{
+      animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 55%
+    }
+    /* light stagger across each row of cards */
+    .noms>.nom:nth-child(2n){animation-range:entry 8% entry 63%}
+    @media (min-width:901px){
+      .noms>.nom:nth-child(4n+3){animation-range:entry 16% entry 71%}
+      .noms>.nom:nth-child(4n){animation-range:entry 24% entry 79%}
+    }
+  }
+}
