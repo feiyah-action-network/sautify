@@ -9,10 +9,12 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
-# Keep the free-tier Supabase project from auto-pausing: run a tiny query every
-# 3 days (well inside Supabase's ~7-day inactivity window) at 06:00 UTC.
+# Keep the free-tier Supabase project from auto-pausing: run a tiny query daily
+# at 06:00 UTC. The project still paused on the old every-3-days schedule, so
+# this runs daily for margin, and .github/workflows/keep-alive.yml checks the
+# live ledger from outside Netlify as an independent second ping.
 [functions."keep-alive"]
-  schedule = "0 6 */3 * *"
+  schedule = "0 6 * * *"
 
 [[redirects]]
   from = "/api/ledger"
