@@ -3,7 +3,6 @@ import { CONTACT_EMAIL, mailto } from '../constants'
 
 const links = [
   { label: 'How It Works', href: '#how-it-works' },
-  { label: 'CMOs & Regulators', href: '#for-cmos' },
   { label: 'For Venues', href: '#for-venues' },
   { label: 'For Artists', href: '#for-artists' },
   { label: 'Transparency Ledger', href: '#ledger' },
@@ -40,7 +39,7 @@ export default function Footer() {
       </Reveal>
 
       <Reveal delay={150} className="mt-12 pt-8 border-t border-line max-w-7xl mx-auto text-center">
-        <p className="text-xs text-muted">© 2025 Sautify. Nairobi, Kenya.</p>
+        <p className="text-xs text-muted">© 2026 Sautify. Nairobi, Kenya.</p>
       </Reveal>
     </footer>
   )

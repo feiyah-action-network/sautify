@@ -1,0 +1,34 @@
+name: Keep-alive
+
+# Calls the live Transparency Ledger API once a day. The request runs a real
+# Supabase query, so it keeps the free-tier database from auto-pausing, and it
+# runs independently of the Netlify scheduled function (netlify.toml), so one
+# failing does not silently let the database pause. A failed run means the
+# ledger is down or the database is paused; GitHub emails the repo owner.
+#
+# GitHub disables scheduled workflows in public repos after 60 days with no
+# repository activity. Re-enable it from the Actions tab if that happens.
+
+on:
+  schedule:
+    - cron: '17 9 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping-ledger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping live ledger API
+        run: |
+          for attempt in 1 2 3; do
+            code=$(curl -sS -o body.json -w '%{http_code}' --max-time 30 https://sautify.co.ke/api/ledger || echo 000)
+            if [ "$code" = "200" ] && grep -q '"entries"' body.json; then
+              echo "Ledger OK (attempt $attempt)"
+              exit 0
+            fi
+            echo "Attempt $attempt failed with HTTP $code: $(head -c 300 body.json 2>/dev/null)"
+            sleep 30
+          done
+          echo "::error::Ledger API is failing. The Supabase project may be paused; restore it from the Supabase dashboard."
+          exit 1

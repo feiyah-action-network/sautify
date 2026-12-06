@@ -1,20 +1,8 @@
-# Sautify — Marketing Website & Attribution Prototype
+# Sautify — Marketing Website
 
-Kenya's infrastructure for music royalty attribution. This repo holds the public marketing site (React + Vite + Tailwind CSS) plus a working prototype of the Kenya-specific attribution layer as Netlify Functions:
+[![CI](https://github.com/feiyahactionnetwork/sautify/actions/workflows/ci.yml/badge.svg)](https://github.com/feiyahactionnetwork/sautify/actions/workflows/ci.yml)
 
-- **Tamper-evident ledger** (`/api/ledger`, `/api/ledger/evidence`): hash-chained, append-only evidence batches with NRR-compatible cross-check fields (Supabase + Netlify Blobs).
-- **Gazetted tariff engine** (`/api/tariff`): computes the applicable KECOBO Consolidated Tariff from user category (broadcaster, venue, PSV, telco) + class, with proration and the mandated 70/30 artist/admin split. Figures are indicative pending line-by-line verification against the Kenya Gazette schedule — every response says so via `scheduleStatus`.
-- **Settlement simulation** (`/api/ledger/:id/settle`): demo eCitizen-style settlement using tariff-derived invoice amounts and 70/30 distribution fields.
-
-Calls-to-action on the site use `mailto:` links.
-
-## Tests
-
-```bash
-npm test
-```
-
-Runs the `node --test` suite (auto-discovers `tests/`; currently covers the tariff engine).
+Kenya's independent compliance-data layer for music royalties — verified play-log evidence for licensed CMOs. This repo is the public marketing site: React + Vite + Tailwind CSS, all calls-to-action use `mailto:` links.
 
 ## Run locally
 

@@ -1,9 +1,8 @@
 import { getSupabaseAdmin } from './_shared/supabaseAdmin.js'
 import { formatEntry } from './_shared/formatEntry.js'
-import { computeTariff, splitSeventyThirty, TariffError } from './_shared/tariffEngine.js'
 
 const DEFAULT_INVOICE_KES = 5000
-const MS_PER_DAY = 1000 * 60 * 60 * 24
+const ARTIST_SPLIT = 0.7
 
 function json(statusCode, body) {
   return {
@@ -34,6 +33,8 @@ export const handler = async (event) => {
     return json(400, { error: 'Invalid JSON body' })
   }
 
+  const invoiceAmountKes = typeof body.invoiceAmountKes === 'number' ? body.invoiceAmountKes : DEFAULT_INVOICE_KES
+
   try {
     const supabase = getSupabaseAdmin()
 
@@ -53,36 +54,17 @@ export const handler = async (event) => {
       return json(409, { error: `Ledger entry ${id} is already settled` })
     }
 
-    // Invoice amount precedence: explicit amount in the request body, then a
-    // gazetted-tariff computation prorated to the entry's reporting period,
-    // then the legacy flat demo default.
-    let invoiceAmountKes
-    if (typeof body.invoiceAmountKes === 'number') {
-      invoiceAmountKes = body.invoiceAmountKes
-    } else if (body.userCategory && body.venueClass) {
-      const periodMs =
-        new Date(existing.reporting_period_end).getTime() - new Date(existing.reporting_period_start).getTime()
-      const periodDays = Math.min(366, Math.max(1, Math.round(periodMs / MS_PER_DAY)))
-      try {
-        const tariff = computeTariff({
-          userCategory: body.userCategory,
-          venueClass: body.venueClass,
-          grossRevenueKes: body.grossRevenueKes,
-          units: body.units ?? 1,
-          periodDays,
-        })
-        invoiceAmountKes = tariff.proratedTariffKes
-      } catch (err) {
-        if (err instanceof TariffError) return json(400, { error: err.message })
-        throw err
-      }
-    } else {
-      invoiceAmountKes = DEFAULT_INVOICE_KES
-    }
-
-    const { artistAmountKes, adminAmountKes } = splitSeventyThirty(invoiceAmountKes)
+    const artistAmountKes = Math.round(invoiceAmountKes * ARTIST_SPLIT * 100) / 100
+    const adminAmountKes = Math.round((invoiceAmountKes - artistAmountKes) * 100) / 100
     const cmoDisbursementRef = `DEMO-CMO-${id}-${Date.now()}`
 
+    // The earlier settlement_status check above is only a fast-path error
+    // message; it does not by itself prevent two concurrent requests from
+    // both passing it before either writes. The actual guard against a
+    // double-settle is the .neq() below: it makes the update conditional on
+    // the row still being unsettled AT WRITE TIME, so if another request
+    // settled it in between, this UPDATE matches zero rows instead of
+    // silently overwriting that settlement.
     const { data: updated, error: updateError } = await supabase
       .from('ledger_entries')
       .update({
@@ -94,11 +76,15 @@ export const handler = async (event) => {
         settled_at: new Date().toISOString(),
       })
       .eq('id', id)
+      .neq('settlement_status', 'settled')
       .select('*')
-      .single()
+      .maybeSingle()
 
     if (updateError) {
       return json(500, { error: updateError.message })
+    }
+    if (!updated) {
+      return json(409, { error: `Ledger entry ${id} is already settled` })
     }
 
     return json(200, formatEntry(updated))

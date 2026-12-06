@@ -9,6 +9,13 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
+# Keep the free-tier Supabase project from auto-pausing: run a tiny query daily
+# at 06:00 UTC. The project still paused on the old every-3-days schedule, so
+# this runs daily for margin, and .github/workflows/keep-alive.yml checks the
+# live ledger from outside Netlify as an independent second ping.
+[functions."keep-alive"]
+  schedule = "0 6 * * *"
+
 [[redirects]]
   from = "/api/ledger"
   to = "/.netlify/functions/list-ledger"
@@ -25,11 +32,54 @@
   status = 200
 
 [[redirects]]
-  from = "/api/tariff"
-  to = "/.netlify/functions/compute-tariff"
+  from = "/api/ledger/:id/export.dsr"
+  to = "/.netlify/functions/export-dsr"
   status = 200
 
 [[redirects]]
-  from = "/*"
+  from = "/api/catalog/ingest"
+  to = "/.netlify/functions/catalog-ingest"
+  status = 200
+
+[[redirects]]
+  from = "/api/catalog/match"
+  to = "/.netlify/functions/catalog-match"
+  status = 200
+
+# The homepage ("/") shows Sautify Awards. That is handled by the edge function in
+# netlify/edge-functions/home.js, which falls back to the platform page below if
+# Awards is ever unavailable. The compliance/royalty pitch lives at /platform
+# (served by the "/*" catch-all below, which is this project's own React app).
+#
+# Sautify Awards live in their own Netlify project (sautify-awards) so an awards
+# deploy can never break these pages. Serve them at sautify.co.ke/awards.
+# Must stay ABOVE the "/*" catch-all below.
+[[redirects]]
+  from = "/awards"
+  to = "https://sautify-awards.netlify.app/awards/"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/awards/*"
+  to = "https://sautify-awards.netlify.app/awards/:splat"
+  status = 200
+  force = true
+
+# Old/guessable address for the platform page.
+[[redirects]]
+  from = "/about"
+  to = "/platform"
+  status = 301
+
+# The platform page is this project's React app. Only /platform serves it; any
+# other unknown address gets the branded 404 page (public/404.html).
+[[redirects]]
+  from = "/platform"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/platform/*"
   to = "/index.html"
   status = 200
