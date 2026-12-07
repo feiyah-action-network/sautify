@@ -8,6 +8,9 @@ export interface PaymentRequest {
   amount: number;    // KES, whole shillings
   phone: string;     // 2547XXXXXXXX
   narrative: string;
+  unitPrice?: number; // optional extras some providers use
+  votes?: number;
+  clientIp?: string | null;
 }
 
 export interface PaymentStatus {
@@ -21,7 +24,7 @@ export interface PaymentStatus {
 }
 
 export interface PaymentProvider {
-  name: "intasend" | "simulator";
+  name: "intasend" | "simulator" | "daraja";
   requestPayment(req: PaymentRequest): Promise<{ invoiceId: string; state: PayState }>;
   // MUST query the provider directly. Never derive from a webhook body.
   checkStatus(invoiceId: string): Promise<PaymentStatus>;

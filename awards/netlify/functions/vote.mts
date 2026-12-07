@@ -35,6 +35,7 @@ export default async (req: Request, context: Context) => {
   try {
     const inv = await provider.requestPayment({
       orderId: order.order_id, amount: order.amount, phone, narrative: "Sautify Awards vote",
+      unitPrice: order.amount / votes, votes, clientIp: clientIp(req, context.ip),
     });
     await rpc("attach_invoice", { p_secret: secret(), p_order: order.order_id, p_invoice: inv.invoiceId, p_state: inv.state });
   } catch (e) {
