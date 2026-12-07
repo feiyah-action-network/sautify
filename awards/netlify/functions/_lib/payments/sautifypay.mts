@@ -6,12 +6,21 @@ import type { PaymentProvider, PaymentStatus, PayState } from "./types.mts";
 // connected to Safaricom's Daraja API. Money goes straight into Sautify's own
 // Paybill/Till. Stored on vote_orders as provider 'daraja'.
 //
-// Same rule as IntaSend: the webhook only tells us which intent to look at.
+// The webhook only tells us which intent to look at.
 // checkStatus() asks Sautify Pay directly, and Sautify Pay itself only reports
 // PAID/PARTIAL after querying Safaricom.
 
 const base = () => mustEnv("SAUTIFY_PAY_URL").replace(/\/$/, "");
-const auth = () => ({ authorization: `Bearer ${mustEnv("SAUTIFY_PAY_API_KEY")}` });
+
+// One shared secret (SAUTIFY_PAY_LINK_SECRET here, AWARDS_LINK_SECRET on Sautify Pay)
+// links the two sites. The API key and the webhook signing secret are both derived
+// from it, so nobody has to copy generated keys between sites.
+// Must match src/link.js in sautify-pay.
+const derive = (secret: string, label: string) => createHmac("sha256", secret).update(`sautify-pay/${label}/v1`).digest("base64url");
+export const linkApiKey = (secret: string) => `sp_link_${derive(secret, "api-key")}`;
+export const linkWebhookSecret = (secret: string) => `whsec_${derive(secret, "webhook-secret")}`;
+
+const auth = () => ({ authorization: `Bearer ${linkApiKey(mustEnv("SAUTIFY_PAY_LINK_SECRET"))}` });
 
 // Sautify Pay intent state -> the states settle_invoice understands.
 // PARTIAL is COMPLETE with a smaller value: the database then counts only the votes

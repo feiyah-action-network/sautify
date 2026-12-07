@@ -1,6 +1,6 @@
 import type { PaymentProvider } from "./types.mts";
 
-// TEST-ONLY stand-in for M-Pesa, used while there are no IntaSend keys.
+// TEST-ONLY stand-in for M-Pesa, used only until Sautify Pay is configured.
 // The database refuses simulator orders once test mode is switched off.
 // Behaviour: the "payment" completes ~8 s after the prompt.
 // Phone numbers ending in 000 fail (wrong PIN); ending in 111 underpay by half.

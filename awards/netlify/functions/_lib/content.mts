@@ -56,7 +56,7 @@ ${req === "error" ? '<p class="notice bad" role="alert">We could not save your r
 <li><b>A scrambled code of your internet address</b>, used only to stop abuse such as floods of payment prompts.</li></ul>
 <p>We do not collect your name, ID number or location to vote. We do not sell personal data or use it for advertising.</p>
 <h2>Who else handles it</h2>
-<ul><li>IntaSend and Safaricom M-Pesa, to process your payment.</li>
+<ul><li>Safaricom, which runs M-Pesa, to process your payment.</li>
 <li>Supabase and Netlify, who host our database and website. Some of this data may be stored on servers outside Kenya, with safeguards required by law.</li></ul>
 <h2>How long we keep it</h2>
 <p>Vote and payment records are kept for up to 24 months after the awards, so results and payments can be audited, and then deleted. Internet address codes are deleted after 90 days.</p>

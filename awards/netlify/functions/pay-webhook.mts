@@ -1,7 +1,7 @@
 import type { Config } from "@netlify/functions";
 import { env } from "./_lib/env.mts";
 import { json } from "./_lib/http.mts";
-import { sautifypay, verifyPaySignature } from "./_lib/payments/sautifypay.mts";
+import { linkWebhookSecret, sautifypay, verifyPaySignature } from "./_lib/payments/sautifypay.mts";
 import { settleFromProvider } from "./_lib/settle.mts";
 
 // POST /awards/api/pay-webhook  (from Sautify Pay)
@@ -10,7 +10,8 @@ import { settleFromProvider } from "./_lib/settle.mts";
 export default async (req: Request) => {
   const raw = await req.text();
   if (raw.length > 16384) return json({ ok: false }, 413);
-  if (!verifyPaySignature(env("SAUTIFY_PAY_WEBHOOK_SECRET"), req.headers.get("sautify-signature"), raw)) {
+  const link = env("SAUTIFY_PAY_LINK_SECRET");
+  if (!link || !verifyPaySignature(linkWebhookSecret(link), req.headers.get("sautify-signature"), raw)) {
     return json({ ok: false }, 401);
   }
   let body: any;

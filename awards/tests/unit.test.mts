@@ -2,11 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 process.env.PHONE_PEPPER = "test-pepper";
-process.env.INTASEND_WEBHOOK_CHALLENGE = "abc123";
 
 const { normalizePhone, maskPhone, hashPhone } = await import("../netlify/functions/_lib/phone.mts");
 const { simulator } = await import("../netlify/functions/_lib/payments/simulator.mts");
-const { intasend, parseStatus } = await import("../netlify/functions/_lib/payments/intasend.mts");
 const { esc } = await import("../netlify/functions/_lib/layout.mts");
 const { rulesBody, faqBody, privacyBody, termsBody } = await import("../netlify/functions/_lib/content.mts");
 
@@ -39,17 +37,6 @@ test("simulator: completes, fails, underpays, ties back to order", async () => {
   assert.equal((await simulator.checkStatus(u.invoiceId.replace(/-(\d{13})-/, `-${Date.now() - 9000}-`))).value, 50);
 });
 
-test("intasend: status parsing and webhook challenge", () => {
-  const s = parseStatus({ invoice: { invoice_id: "ABC", state: "complete", value: "100.00", currency: "KES", api_ref: "x", mpesa_reference: "QWE" } }, "ABC");
-  assert.equal(s.state, "COMPLETE"); assert.equal(s.value, 100); assert.equal(s.mpesaRef, "QWE");
-  assert.equal(parseStatus({ invoice: { state: "weird" } }, "A").state, "PENDING");
-  assert.equal(intasend.verifyWebhook!({ challenge: "abc123" }), true);
-  assert.equal(intasend.verifyWebhook!({ challenge: "abc124" }), false);
-  assert.equal(intasend.verifyWebhook!({}), false);
-  assert.equal(intasend.webhookInvoiceId!({ invoice_id: "RXX2Y3" }), "RXX2Y3");
-  assert.equal(intasend.webhookInvoiceId!({ invoice_id: "<script>" }), null);
-});
-
 test("html escaping", () => {
   assert.equal(esc(`<img src=x onerror="a">`), "&lt;img src=x onerror=&quot;a&quot;&gt;");
 });
@@ -61,7 +48,7 @@ test("copy rules: no em dashes, price from argument", () => {
   assert.ok(!/\bofficial\b/i.test(all));
 });
 
-const { intentToStatus, toPayState, verifyPaySignature, sautifypay } = await import("../netlify/functions/_lib/payments/sautifypay.mts");
+const { intentToStatus, toPayState, verifyPaySignature, sautifypay, linkApiKey, linkWebhookSecret } = await import("../netlify/functions/_lib/payments/sautifypay.mts");
 const { createHmac } = await import("node:crypto");
 
 test("sautify pay: intent states map onto settle_invoice states", () => {
@@ -96,4 +83,9 @@ test("sautify pay: webhook signature and replay window", () => {
   assert.equal(verifyPaySignature(undefined, sig("s3cret", t), raw, now), false);
   assert.equal(sautifypay.webhookInvoiceId!(JSON.parse(raw)), "11111111-2222-3333-4444-555555555555");
   assert.equal(sautifypay.webhookInvoiceId!({ data: { id: "<x>" } }), null);
+});
+
+test("sautify pay: keys derived from the link secret match Sautify Pay's (fixed test vector)", () => {
+  assert.equal(linkApiKey("test-link-secret"), "sp_link_UWm6qXdZJ1seOywbl3YGKP9y6DgTe3o6x4IfyvkfA6U");
+  assert.equal(linkWebhookSecret("test-link-secret"), "whsec_xHS6_NcmO7DMIwebHiEA_yeswMhIJQsz095dANDG1uM");
 });

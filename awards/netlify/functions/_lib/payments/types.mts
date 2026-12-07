@@ -1,5 +1,5 @@
 // The one interface every payment provider must implement. To switch to another
-// provider (e.g. Paystack), add a file next to intasend.mts and pick it in index.mts.
+// provider, add a file next to sautifypay.mts and pick it in index.mts.
 
 export type PayState = "PENDING" | "PROCESSING" | "RETRY" | "PARTIAL" | "COMPLETE" | "FAILED" | "CANCELED";
 
@@ -24,7 +24,7 @@ export interface PaymentStatus {
 }
 
 export interface PaymentProvider {
-  name: "intasend" | "simulator" | "daraja";
+  name: "simulator" | "daraja";
   requestPayment(req: PaymentRequest): Promise<{ invoiceId: string; state: PayState }>;
   // MUST query the provider directly. Never derive from a webhook body.
   checkStatus(invoiceId: string): Promise<PaymentStatus>;

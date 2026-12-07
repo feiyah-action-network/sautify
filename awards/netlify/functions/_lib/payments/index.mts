@@ -1,26 +1,24 @@
 import { env } from "../env.mts";
-import { intasend } from "./intasend.mts";
 import { simulator } from "./simulator.mts";
 import { sautifypay } from "./sautifypay.mts";
 import type { PaymentProvider } from "./types.mts";
 
-// AWARDS_PAYMENT_PROVIDER=sautifypay switches new orders to Sautify Pay (Daraja).
-// Anything else, or unset, keeps IntaSend. Hamed flips this in Netlify himself.
-// Otherwise: real IntaSend when keys exist. Without keys, and only while INTASEND_TEST=true,
-// fall back to the simulator so the whole flow can be tested.
+// M-Pesa goes through Sautify Pay (our own payments core on Safaricom's Daraja API)
+// once it is configured. Until then, and only on a test site, the built-in simulator
+// stands in. AWARDS_SIMULATOR=true allows it (INTASEND_TEST=true is still read so the
+// live test site keeps working until that old variable is removed).
 export function activeProvider(): PaymentProvider {
-  if (env("AWARDS_PAYMENT_PROVIDER") === "sautifypay") return sautifypay;
-  if (env("INTASEND_SECRET_KEY") && env("INTASEND_PUBLISHABLE_KEY")) return intasend;
-  if (env("INTASEND_TEST") === "true") return simulator;
+  if (env("SAUTIFY_PAY_URL") && env("SAUTIFY_PAY_LINK_SECRET")) return sautifypay;
+  if (env("AWARDS_SIMULATOR") === "true" || env("INTASEND_TEST") === "true") return simulator;
   throw new Error("No payment provider configured");
 }
 
 // Each order remembers which provider made it, so status checks go to the right place.
+// 'intasend' orders exist only as old failed test orders; IntaSend has been removed.
 export function providerFor(name: string): PaymentProvider {
-  if (name === "intasend") return intasend;
-  if (name === "simulator") return simulator;
   if (name === "daraja") return sautifypay;
-  throw new Error(`Unknown provider ${name}`);
+  if (name === "simulator") return simulator;
+  throw new Error(`Provider ${name} is no longer supported`);
 }
 
 export type { PaymentProvider } from "./types.mts";
