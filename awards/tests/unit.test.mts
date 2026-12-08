@@ -89,3 +89,16 @@ test("sautify pay: keys derived from the link secret match Sautify Pay's (fixed 
   assert.equal(linkApiKey("test-link-secret"), "sp_link_UWm6qXdZJ1seOywbl3YGKP9y6DgTe3o6x4IfyvkfA6U");
   assert.equal(linkWebhookSecret("test-link-secret"), "whsec_xHS6_NcmO7DMIwebHiEA_yeswMhIJQsz095dANDG1uM");
 });
+
+test("payments: a placeholder link secret never switches voting to Sautify Pay", async () => {
+  const { activeProvider } = await import("../netlify/functions/_lib/payments/index.mts");
+  process.env.SAUTIFY_PAY_URL = "https://sautify-pay.netlify.app";
+  process.env.AWARDS_SIMULATOR = "true";
+  process.env.SAUTIFY_PAY_LINK_SECRET = "REPLACE_ME_with_the_same_value_as_AWARDS_LINK_SECRET";
+  assert.equal(activeProvider().name, "simulator");
+  process.env.SAUTIFY_PAY_LINK_SECRET = "short";
+  assert.equal(activeProvider().name, "simulator");
+  process.env.SAUTIFY_PAY_LINK_SECRET = "a-real-looking-secret-that-is-long-enough-123";
+  assert.equal(activeProvider().name, "daraja");
+  for (const k of ["SAUTIFY_PAY_URL", "AWARDS_SIMULATOR", "SAUTIFY_PAY_LINK_SECRET"]) delete process.env[k];
+});

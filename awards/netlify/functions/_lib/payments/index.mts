@@ -7,8 +7,15 @@ import type { PaymentProvider } from "./types.mts";
 // once it is configured. Until then, and only on a test site, the built-in simulator
 // stands in. AWARDS_SIMULATOR=true allows it (INTASEND_TEST=true is still read so the
 // live test site keeps working until that old variable is removed).
+// A placeholder ("REPLACE_ME...") or a too-short secret counts as not configured,
+// so a half-finished setup falls back to the simulator instead of breaking voting.
+export function payConfigured(): boolean {
+  const link = env("SAUTIFY_PAY_LINK_SECRET") ?? "";
+  return !!env("SAUTIFY_PAY_URL") && link.length >= 32 && !/^REPLACE_ME/i.test(link);
+}
+
 export function activeProvider(): PaymentProvider {
-  if (env("SAUTIFY_PAY_URL") && env("SAUTIFY_PAY_LINK_SECRET")) return sautifypay;
+  if (payConfigured()) return sautifypay;
   if (env("AWARDS_SIMULATOR") === "true" || env("INTASEND_TEST") === "true") return simulator;
   throw new Error("No payment provider configured");
 }
